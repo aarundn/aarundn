@@ -1,6 +1,6 @@
-// Draws the banner, the buttons, the experience map and the skills graphic. Run by hand after changing them.
+// Draws the banner, the buttons, the experience trail and the skills graphic. Run by hand after changing them.
 import { readFileSync } from 'node:fs';
-import { W, arabic, art, card, measure, save, svg, text, themes, wrap } from './lib.mjs';
+import { W, arabic, art, card, measure, save, svg, text } from './lib.mjs';
 
 const screen = (name) =>
   `data:image/png;base64,${readFileSync(new URL(`../assets/screens/${name}.png`, import.meta.url)).toString('base64')}`;
@@ -95,60 +95,42 @@ Object.entries(buttons).forEach(([key, [label, icon]], i) => save(`button-${key}
 ${text(label, left + 30, 32, 19, ink, { font: 'semi' })}`, width);
 }));
 
-// ---------- Experience as a route on a real map of Batna, where the university is.
-// Streets and route: OpenStreetMap, prepared in map.json. The credit must stay on the map.
-const map = JSON.parse(readFileSync(new URL('./map.json', import.meta.url), 'utf8'));
+// ---------- Experience as a dashed trail on a folded map, like in cartoons
 const stops = [
-  { when: '2018 – 2024', role: 'Computer science', where: 'University of Batna 2', about: "Bachelor's in Information Systems, Master's in Cryptography and Security.", box: [284, 26, 340] },
-  { when: 'Jan 2025 – May 2026', role: 'Android engineer', where: 'Scander & Co', about: 'Moved 5 major features to Ktor and Koin, ready for multiplatform. Refactored MVVM to MVI, cutting ViewModel bloat 60–70%.', box: [466, 326, 350] },
-  { when: 'Feb 2025 – now', role: 'Flutter engineer', where: 'Bunian, non-profit', about: 'Building a free learning app with gamified competitions for children.', box: [24, 290, 298], here: true },
+  { role: 'Computer science', where: 'University of Batna 2', when: '2018 – 2024', at: [135, 236] },
+  { role: 'Android engineer', where: 'Scander & Co', when: 'Jan 2025 – May 2026', at: [420, 146] },
+  { role: 'Flutter engineer', where: 'Bunian', when: 'Feb 2025 – now', at: [705, 236] },
 ];
-const mapColors = {
-  light: { land: '#eef1f5', built: '#e2e7ef', green: '#cfe8d2', water: '#a9d0fa', campus: '#f3e3c3', lane: '#ffffff', road: '#ffffff', edge: '#c9d1de', trunk: '#ffd98a', trunkEdge: '#e3b04f', label: '#3c4a61', halo: '#eef1f5', route: '#2f74e0', routeEdge: '#ffffff' },
-  dark: { land: '#0a1a33', built: '#10264a', green: '#12382f', water: '#1c4f8a', campus: '#3a3424', lane: '#1f3a63', road: '#35558a', edge: '#0a1a33', trunk: '#8a7440', trunkEdge: '#0a1a33', label: '#c9d6ea', halo: '#0a1a33', route: '#6fa8fc', routeEdge: '#041530' },
-};
+// Cubic curves between the stops, each with a loop on the way.
+const legs = [
+  [[135, 236, 135, 150, 160, 96, 222, 96], [222, 96, 286, 96, 290, 180, 238, 180], [238, 180, 190, 180, 196, 112, 272, 94], [272, 94, 330, 80, 372, 112, 420, 146]],
+  [[420, 146, 470, 178, 500, 62, 568, 62], [568, 62, 640, 62, 642, 160, 586, 158], [586, 158, 536, 156, 556, 92, 626, 96], [626, 96, 700, 102, 705, 160, 705, 236]],
+];
+const lengthOf = (leg) => leg.reduce((sum, [a, b, c, d, e, f, g, h]) => {
+  const point = (t) => [0, 1].map((k) => (1 - t) ** 3 * [a, b][k] + 3 * t * (1 - t) ** 2 * [c, d][k] + 3 * t * t * (1 - t) * [e, f][k] + t ** 3 * [g, h][k]);
+  for (let i = 1; i <= 50; i++) { const [p, q] = [point((i - 1) / 50), point(i / 50)]; sum += Math.hypot(q[0] - p[0], q[1] - p[1]); }
+  return sum;
+}, 0);
 save('journey', (c) => {
-  const m = mapColors[c === themes.dark ? 'dark' : 'light'];
-  const H = map.height;
-  const line = (d, color, width, extra = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"${extra}/>`;
-  const label = (key, name, size, ar, bold, dx = 0, dy = 0) => {
-    const x = map.places[key][0] + dx;
-    const y = map.places[key][1] + dy;
-    const right = ar && x + (art.arabic[ar].width * size * 1.1) / 2000;
-    const body = text(name, x, y, size, m.label, { font: bold ? 'semi' : 'text', anchor: 'middle' }) + (ar ? arabic(ar, right, y + size * 1.25, size * 1.1, m.label) : '');
-    return `<g stroke="${m.halo}" stroke-width="230" stroke-linejoin="round">${body}</g>${body}`;
-  };
-  const km = 2000 / map.metersPerPixel;
-  const boxes = stops.map((s) => ({ ...s, lines: wrap(s.about, s.box[2] - 32, 16.5) }));
-  return svg(H, stops.map((s) => `${s.when}: ${s.role}, ${s.where}. ${s.about}`).join(' '), `
-.go{stroke-dasharray:1;animation:go 9s ease-in-out infinite}
-@keyframes go{0%{stroke-dashoffset:1}55%,100%{stroke-dashoffset:0}}
-.ring{transform-box:fill-box;transform-origin:center;animation:ring 2.2s ease-out infinite}
-@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
-.pin{animation:pin .6s cubic-bezier(.3,1.5,.6,1) both}
-@keyframes pin{from{opacity:0;transform:translateY(-26px)}}
-`, `<clipPath id="map"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14"/></clipPath>
-<g clip-path="url(#map)"><rect width="${W}" height="${H}" fill="${m.land}"/>
-<path d="${map.built}" fill="${m.built}"/><path d="${map.green}" fill="${m.green}"/><path d="${map.water}" fill="${m.water}"/><path d="${map.campus}" fill="${m.campus}"/>
-${line(map.stream, m.water, 1.6)}${line(map.lane, m.lane, 1)}${line(map.rail, m.label, 1, ' stroke-opacity=".5" stroke-dasharray="6 3"')}
-${line(map.street, m.edge, 2.8)}${line(map.main, m.edge, 4.6)}${line(map.trunk, m.trunkEdge, 5.4)}
-${line(map.street, m.road, 1.7)}${line(map.main, m.road, 3)}${line(map.trunk, m.trunk, 3.6)}
-${label('batna', 'Batna', 22, 'batna', true)}${label('fesdis', 'Fesdis', 14, 'fesdis', false, 62, 12)}${label('bouzourane', 'Bouzourane', 13)}${label('kasro', 'Kasro', 13, '', false, -46, 4)}
-${line(map.route, m.routeEdge, 10)}${line(map.route, m.route, 6.5, ' stroke-opacity=".4"')}${line(map.route, m.route, 6.5, ' class="go" pathLength="1"')}
-</g>
-<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14" fill="none" stroke="${c.line}" stroke-width="1.5"/>
-${boxes.map((s, i) => {
-    const [x, y, w] = s.box;
-    const h = 84 + s.lines.length * 21;
-    const [px, py] = map.stops[i];
-    return `${card(c, x, y, w, h)}
-${text(s.role, x + 16, y + 31, 20, c.ink, { font: 'bold' })}${text(s.when, x + w - 14, y + 30, 15, c.soft, { anchor: 'end' })}
-${text(s.where, x + 16, y + 55, 17, c.strong, { font: 'semi' })}
-${s.lines.map((l, n) => text(l, x + 16, y + 79 + n * 21, 16.5, c.soft)).join('')}
-<circle cx="${x}" cy="${y}" r="13" fill="${s.here ? '#e5484d' : m.route}" stroke="${c.card}" stroke-width="2.5"/>${text(i + 1, x, y + 5.5, 15, '#fff', { font: 'bold', anchor: 'middle' })}
-${s.here ? `<circle class="ring still" cx="${px}" cy="${py}" r="10" fill="${m.route}"/>` : ''}
-<g class="pin" style="animation-delay:${0.3 + i * 0.35}s"><ellipse cx="${px}" cy="${py + 1}" rx="8" ry="3" fill="#041530" fill-opacity=".35"/><path d="M${px} ${py}C${px - 7} ${py - 12} ${px - 19} ${py - 17} ${px - 19} ${py - 31}a19 19 0 0 1 38 0C${px + 19} ${py - 17} ${px + 7} ${py - 12} ${px} ${py}Z" fill="${s.here ? '#e5484d' : m.route}" stroke="#fff" stroke-width="2.5"/><g>${text(i + 1, px, py - 24, 19, '#fff', { font: 'bold', anchor: 'middle' })}</g></g>`;
-  }).join('')}
-<path d="M24 ${H - 28}v8H${(24 + km).toFixed(1)}v-8" fill="none" stroke="${c.ink}" stroke-width="2"/>${text('2 km', 24 + km / 2, H - 28, 14, c.ink, { anchor: 'middle' })}
-<rect x="${W - 234}" y="${H - 30}" width="222" height="20" rx="4" fill="${c.card}" fill-opacity=".85"/>${text('Map data: OpenStreetMap contributors', W - 18, H - 15.5, 12, c.soft, { anchor: 'end' })}`);
+  const H = 350;
+  const trail = `M${stops[0].at}${legs.flat().map((s) => `C${s.slice(2).join(' ')}`).join('')}`;
+  const half = (lengthOf(legs[0]) / (lengthOf(legs[0]) + lengthOf(legs[1]))).toFixed(4);
+  // Walk to the second stop, rest, walk to the last one, rest, start again.
+  const clock = 'dur="12s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.05;.4;.48;.83;1" keySplines="0 0 1 1;.4 0 .5 1;0 0 1 1;.4 0 .5 1;0 0 1 1"';
+  const folds = [0, 1, 2, 3].map((i) => {
+    const [x, w] = [6 + i * 207, 207];
+    const [l, r] = i % 2 ? [22, 6] : [6, 22];
+    return `<path d="M${x} ${l}L${x + w} ${r}V${H - 28 + r}L${x} ${H - 28 + l}Z" fill="${i % 2 ? c.shadow : c.card}" fill-opacity="${i % 2 ? '.55' : '1'}" stroke="${c.line}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  }).join('');
+  const reached = [0.05, 0.4, 0.83];
+  return svg(H, stops.map((s) => `${s.when}: ${s.role}, ${s.where}.`).join(' '), `
+@media(prefers-reduced-motion:reduce){.calm{stroke-opacity:1}}
+`, `<path d="M6 6L213 22L420 6L627 22L834 6V${H - 22}L627 ${H - 6}L420 ${H - 22}L213 ${H - 6}L6 ${H - 22}Z" fill="${c.card}"/>${folds}
+<path class="calm" d="${trail}" fill="none" stroke="${c.accent}" stroke-width="5" stroke-linecap="round" stroke-dasharray="13 13" stroke-opacity=".28"/>
+<g class="still"><mask id="walked" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${trail}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="1 1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" values="1;1;${(1 - half).toFixed(4)};${(1 - half).toFixed(4)};0;0" ${clock}/></path></mask>
+<path d="${trail}" fill="none" stroke="${c.strong}" stroke-width="5" stroke-linecap="round" stroke-dasharray="13 13" mask="url(#walked)"/></g>
+${stops.map(({ at: [x, y], role, where, when }, i) => `<circle cx="${x}" cy="${y}" r="15" fill="${c.card}" stroke="${c.strong}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="7" fill="${c.strong}"/>
+<circle class="still" cx="${x}" cy="${y}" r="15" fill="none" stroke="${c.accent}" stroke-width="3" opacity="0"><animate attributeName="r" values="15;15;34;34" keyTimes="0;${reached[i]};${reached[i] + 0.1};1" dur="12s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;${reached[i] - 0.001};${reached[i]};${reached[i] + 0.1};1" dur="12s" repeatCount="indefinite"/></circle>
+${text(role, x, y + 44, 22, c.ink, { font: 'bold', anchor: 'middle' })}${text(where, x, y + 67, 18, c.strong, { font: 'semi', anchor: 'middle' })}${text(when, x, y + 89, 16, c.soft, { anchor: 'middle' })}`).join('')}
+<g class="still"><path d="M17 0L-13 -13L-6 0L-13 13Z" fill="${c.ink}" stroke="${c.card}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><animateMotion path="${trail}" rotate="auto" keyPoints="0;0;${half};${half};1;1" ${clock}/></g>`);
 });
