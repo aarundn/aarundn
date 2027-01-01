@@ -46,12 +46,18 @@ export function wrap(s, width, size, font = 'text') {
   return lines;
 }
 
-export const svg = (height, title, css, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${height}" role="img" aria-labelledby="t">
+export const svg = (height, title, css, body, width = W) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="t">
 <title id="t">${escape(title)}</title>
 <style>${css}@media(prefers-reduced-motion:reduce){*{animation:none!important}.still{display:none}}</style>
 ${body}
 </svg>
 `;
+
+/** Arabic is shaped ahead of time in art.json; x is its right edge. */
+export const arabic = (key, right, y, size, fill) => {
+  const { width, d } = art.arabic[key];
+  return `<path fill="${fill}" transform="translate(${(right - (width * size) / 1000).toFixed(1)} ${y}) scale(${size / 1000})" d="${d}"/>`;
+};
 
 /** A card with the portfolio's hard shadow. */
 export const card = (c, x, y, w, h) =>

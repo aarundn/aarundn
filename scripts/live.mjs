@@ -5,20 +5,18 @@ import { W, card, escape, measure, save, svg, text, themes, wrap } from './lib.m
 
 const login = process.env.PROFILE_LOGIN ?? 'aarundn';
 
-// Newest first. The text is fixed; dates and commit counts come from GitHub.
+// The text is fixed; dates and commit counts come from GitHub.
+// A project without a repo is one that is live on Google Play.
 const projects = [
   { repo: 'Quran', slug: 'quran', title: 'Quran', open: true, about: 'Mushaf reader and audio player with offline recitations and a liquid glass shader.', tools: 'Kotlin · Compose · Media3 · Room · Ktor · Hilt' },
   { repo: 'PersonalFinanceTracker', slug: 'finance', title: 'Personal Finance Tracker', about: 'Offline-first budgets and currency conversion. Five modules, over 90 unit tests.', tools: 'Kotlin · Compose · MVI · WorkManager · Koin' },
-  { repo: 'SmartFactoryMAS', slug: 'factory', title: 'Smart Factory', about: 'Desktop dashboard for a multi-agent scheduling simulator.', tools: 'Compose Multiplatform · Kotlin · C++' },
-  { repo: 'abeeda', slug: 'abeeda', title: 'Abeeda', about: 'Keep notes and quotes from books, videos and articles, and share them as images.', tools: 'Flutter · Dart · Bloc · Hive' },
-  { repo: 'RickAndMorty', slug: 'rickandmorty', title: 'Rick and Morty Explorer', about: 'Searchable, paged character browser.', tools: 'Kotlin · Compose · Ktor · Hilt' },
-  { repo: 'chargilysdk1', slug: 'chargily', title: 'Chargily SDK', about: 'Android library for payments through the Algerian gateway Chargily, on JitPack.', tools: 'Kotlin · Retrofit · JitPack' },
+  { slug: 'abida', title: 'Abida', about: 'Collect notes and quotes from books, videos and articles, then share them as designed cards.', tools: 'Flutter · Dart · Bloc · Hive' },
 ];
 
 const query = `query($login:String!){user(login:$login){
   contributionsCollection{contributionCalendar{totalContributions
     weeks{contributionDays{date weekday contributionCount contributionLevel}}}}
-  ${projects.map((p, i) => `p${i}:repository(name:"${p.repo}"){createdAt pushedAt stargazerCount
+  ${projects.map((p, i) => !p.repo ? '' : `p${i}:repository(name:"${p.repo}"){createdAt pushedAt stargazerCount
     defaultBranchRef{target{...on Commit{history{totalCount}}}}}`).join('\n')}}}`;
 const response = await fetch('https://api.github.com/graphql', {
   method: 'POST',
@@ -171,12 +169,12 @@ const TRUNK = 34;
 const LANE = 88;
 projects.forEach((p, i) => {
   const data = user[`p${i}`];
-  const commits = data.defaultBranchRef.target.history.totalCount;
+  const commits = data?.defaultBranchRef.target.history.totalCount;
   const first = i === 0;
   const last = i === projects.length - 1;
-  const from = show(data.createdAt, { month: 'short', year: 'numeric' });
-  const to = p.open ? 'now' : show(data.pushedAt, { month: 'short', year: 'numeric' });
-  const period = from === to ? from : `${from} – ${to}`;
+  const from = data && show(data.createdAt, { month: 'short', year: 'numeric' });
+  const to = !data || p.open ? 'now' : show(data.pushedAt, { month: 'short', year: 'numeric' });
+  const period = !data ? 'In production' : from === to ? from : `${from} – ${to}`;
   save(`project-${p.slug}`, (c) => {
     const pad = first ? 46 : 0;
     const H = pad + 156 + (last ? 50 : 0);
@@ -185,8 +183,11 @@ projects.forEach((p, i) => {
     const up = `M${TRUNK} ${end - 4}C${TRUNK} ${end - 34} ${LANE} ${end - 22} ${LANE} ${end - 50}V${p.open ? mid - 30 : pad + 48}`;
     const branch = p.open ? up : `${up}C${LANE} ${pad + 18} ${TRUNK} ${pad + 34} ${TRUNK} ${pad + 4}`;
     const about = wrap(p.about, 500, 19);
-    const stars = data.stargazerCount > 1 ? ` · ${data.stargazerCount} stars` : '';
-    return svg(H, `${p.title}, ${period}, ${commits} commits. ${p.about} ${p.tools}`, `
+    const store = 'Get it on Google Play';
+    const status = data
+      ? text(plural(commits, 'commit'), W - 30, pad + 126, 16.5, c.ink, { font: 'semi', anchor: 'end' })
+      : `<rect x="${W - 72 - measure(store, 16.5, 'semi')}" y="${pad + 102}" width="${measure(store, 16.5, 'semi') + 52}" height="31" rx="7" fill="${c.ink}"/><path d="M${W - 60 - measure(store, 16.5, 'semi')} ${pad + 110}v15l13-7.5z" fill="${c.accent}"/>${text(store, W - 32, pad + 123, 16.5, c.page, { font: 'semi', anchor: 'end' })}`;
+    return svg(H, `${p.title}, ${period}${data ? `, ${commits} commits` : ' on Google Play'}. ${p.about} ${p.tools}`, `
 .ring{transform-origin:${LANE}px ${mid - 30}px;animation:ring 2.2s ease-out infinite}
 @keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
 .flow{stroke-dasharray:5 11;animation:flow 1.6s linear infinite}
@@ -206,7 +207,7 @@ ${text(p.title, 148, pad + 42, 25, c.ink, { font: 'bold' })}
 ${text(period, W - 30, pad + 40, 17, c.soft, { anchor: 'end' })}
 ${about.map((l, n) => text(l, 148, pad + 71 + n * 24, 19, c.soft)).join('')}
 ${text(p.tools, 148, pad + 126, 16.5, c.strong, { font: 'semi' })}
-${text(`${plural(commits, 'commit')}${stars}`, W - 30, pad + 126, 16.5, c.ink, { font: 'semi', anchor: 'end' })}`);
+${status}`);
   });
 });
 
