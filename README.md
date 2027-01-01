@@ -23,7 +23,9 @@ I've been building mobile apps since 2022, natively with Kotlin and cross-platfo
 
 ## Experience
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/journey-dark.svg" /><img src="./assets/journey-light.svg" width="100%" align="top" alt="2018 to 2024: Computer science student, University of Batna 2. Bachelor's in Information Systems, Master's in Cryptography and Security. July 2022 to December 2024: self-employed Android software engineer. January 2025 to May 2026: Android software engineer, Scander &amp; Co. February 2025 to now: mobile engineer with Flutter, Bunian, non-profit." /></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/journey-dark.svg" /><img src="./assets/journey-light.svg" width="100%" align="top" alt="Experience on a map of Batna, Algeria. 2018 to 2024: computer science, University of Batna 2. January 2025 to May 2026: Android engineer, Scander &amp; Co. February 2025 to now: Flutter engineer, Bunian, non-profit." /></picture>
+
+<p align="right"><sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></sub></p>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/visitors-dark.svg" /><img src="./assets/visitors-light.svg" width="100%" align="top" alt="Number of profile views, drawn on a contribution grid" /></picture>
 

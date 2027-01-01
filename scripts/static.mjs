@@ -1,6 +1,6 @@
 // Draws the banner, the buttons, the experience map and the skills graphic. Run by hand after changing them.
 import { readFileSync } from 'node:fs';
-import { W, arabic, art, card, measure, save, svg, text, wrap } from './lib.mjs';
+import { W, arabic, art, card, measure, save, svg, text, themes, wrap } from './lib.mjs';
 
 const screen = (name) =>
   `data:image/png;base64,${readFileSync(new URL(`../assets/screens/${name}.png`, import.meta.url)).toString('base64')}`;
@@ -95,52 +95,60 @@ Object.entries(buttons).forEach(([key, [label, icon]], i) => save(`button-${key}
 ${text(label, left + 30, 32, 19, ink, { font: 'semi' })}`, width);
 }));
 
-// ---------- Experience as a route on a map, oldest stop first
+// ---------- Experience as a route on a real map of Batna, where the university is.
+// Streets and route: OpenStreetMap, prepared in map.json. The credit must stay on the map.
+const map = JSON.parse(readFileSync(new URL('./map.json', import.meta.url), 'utf8'));
 const stops = [
-  { when: '2018 – 2024', role: 'Computer science student', where: 'University of Batna 2', about: "Bachelor's in Information Systems, then a Master's in Cryptography and Security." },
-  { when: 'Jul 2022 – Dec 2024', role: 'Android software engineer', where: 'Self-employed', about: 'Built and deployed Android apps in Java and Kotlin for different clients.' },
-  { when: 'Jan 2025 – May 2026', role: 'Android software engineer', where: 'Scander & Co', about: 'Moved 5 major features from Retrofit and Hilt to Ktor and Koin, ready for multiplatform. Refactored MVVM to MVI, cutting ViewModel bloat by 60–70%.' },
-  { when: 'Feb 2025 – now', role: 'Mobile engineer, Flutter', where: 'Bunian, non-profit', about: 'Building a free learning app with gamified competitions for children, in a team of 3 developers and a designer.', here: true },
+  { when: '2018 – 2024', role: 'Computer science', where: 'University of Batna 2', about: "Bachelor's in Information Systems, Master's in Cryptography and Security.", box: [284, 26, 340] },
+  { when: 'Jan 2025 – May 2026', role: 'Android engineer', where: 'Scander & Co', about: 'Moved 5 major features to Ktor and Koin, ready for multiplatform. Refactored MVVM to MVI, cutting ViewModel bloat 60–70%.', box: [466, 326, 350] },
+  { when: 'Feb 2025 – now', role: 'Flutter engineer', where: 'Bunian, non-profit', about: 'Building a free learning app with gamified competitions for children.', box: [24, 290, 298], here: true },
 ];
+const mapColors = {
+  light: { land: '#eef1f5', built: '#e2e7ef', green: '#cfe8d2', water: '#a9d0fa', campus: '#f3e3c3', lane: '#ffffff', road: '#ffffff', edge: '#c9d1de', trunk: '#ffd98a', trunkEdge: '#e3b04f', label: '#3c4a61', halo: '#eef1f5', route: '#2f74e0', routeEdge: '#ffffff' },
+  dark: { land: '#0a1a33', built: '#10264a', green: '#12382f', water: '#1c4f8a', campus: '#3a3424', lane: '#1f3a63', road: '#35558a', edge: '#0a1a33', trunk: '#8a7440', trunkEdge: '#0a1a33', label: '#c9d6ea', halo: '#0a1a33', route: '#6fa8fc', routeEdge: '#041530' },
+};
 save('journey', (c) => {
-  const row = 186;
-  const H = stops.length * row + 26;
-  const sides = [78, W - 86];
-  const pinY = (i) => 86 + i * row;
-  const gap = (i) => 20 + (i + 1) * row - 13;
-  let road = `M${sides[0]} ${pinY(0)}`;
-  for (let i = 1; i < stops.length; i++) {
-    const a = sides[(i - 1) % 2];
-    const b = sides[i % 2];
-    const y = gap(i - 1);
-    const s = Math.sign(b - a);
-    road += `V${y - 30}Q${a} ${y} ${a + 30 * s} ${y}H${b - 30 * s}Q${b} ${y} ${b} ${y + 30}V${pinY(i)}`;
-  }
-  const hills = [[690, 90, 1], [150, 350, 1.2], [720, 480, 1.1], [110, 690, 0.8]].map(([x, y, k]) =>
-    [150, 115, 80, 45].map((r) => `<path transform="translate(${x} ${y}) scale(${(k * r) / 100})" d="M-96 8C-104 -46 -48 -74 4 -66C62 -58 112 -34 100 14C90 62 30 70 -18 64C-60 60 -90 48 -96 8Z" vector-effect="non-scaling-stroke"/>`).join('')).join('');
+  const m = mapColors[c === themes.dark ? 'dark' : 'light'];
+  const H = map.height;
+  const line = (d, color, width, extra = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"${extra}/>`;
+  const label = (key, name, size, ar, bold, dx = 0, dy = 0) => {
+    const x = map.places[key][0] + dx;
+    const y = map.places[key][1] + dy;
+    const right = ar && x + (art.arabic[ar].width * size * 1.1) / 2000;
+    const body = text(name, x, y, size, m.label, { font: bold ? 'semi' : 'text', anchor: 'middle' }) + (ar ? arabic(ar, right, y + size * 1.25, size * 1.1, m.label) : '');
+    return `<g stroke="${m.halo}" stroke-width="230" stroke-linejoin="round">${body}</g>${body}`;
+  };
+  const km = 2000 / map.metersPerPixel;
+  const boxes = stops.map((s) => ({ ...s, lines: wrap(s.about, s.box[2] - 32, 16.5) }));
   return svg(H, stops.map((s) => `${s.when}: ${s.role}, ${s.where}. ${s.about}`).join(' '), `
-.road{stroke-dasharray:10 12;animation:road 1.4s linear infinite}
-@keyframes road{to{stroke-dashoffset:-22}}
+.go{stroke-dasharray:1;animation:go 9s ease-in-out infinite}
+@keyframes go{0%{stroke-dashoffset:1}55%,100%{stroke-dashoffset:0}}
 .ring{transform-box:fill-box;transform-origin:center;animation:ring 2.2s ease-out infinite}
-@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
+@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
+.pin{animation:pin .6s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes pin{from{opacity:0;transform:translateY(-26px)}}
 `, `<clipPath id="map"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14"/></clipPath>
-<g clip-path="url(#map)"><rect width="${W}" height="${H}" fill="${c.page}"/><g fill="none" stroke="${c.line}" stroke-width="1.5">${hills}</g></g>
+<g clip-path="url(#map)"><rect width="${W}" height="${H}" fill="${m.land}"/>
+<path d="${map.built}" fill="${m.built}"/><path d="${map.green}" fill="${m.green}"/><path d="${map.water}" fill="${m.water}"/><path d="${map.campus}" fill="${m.campus}"/>
+${line(map.stream, m.water, 1.6)}${line(map.lane, m.lane, 1)}${line(map.rail, m.label, 1, ' stroke-opacity=".5" stroke-dasharray="6 3"')}
+${line(map.street, m.edge, 2.8)}${line(map.main, m.edge, 4.6)}${line(map.trunk, m.trunkEdge, 5.4)}
+${line(map.street, m.road, 1.7)}${line(map.main, m.road, 3)}${line(map.trunk, m.trunk, 3.6)}
+${label('batna', 'Batna', 22, 'batna', true)}${label('fesdis', 'Fesdis', 14, 'fesdis', false, 62, 12)}${label('bouzourane', 'Bouzourane', 13)}${label('kasro', 'Kasro', 13, '', false, -46, 4)}
+${line(map.route, m.routeEdge, 10)}${line(map.route, m.route, 6.5, ' stroke-opacity=".4"')}${line(map.route, m.route, 6.5, ' class="go" pathLength="1"')}
+</g>
 <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14" fill="none" stroke="${c.line}" stroke-width="1.5"/>
-<path d="${road}" fill="none" stroke="${c.ink}" stroke-width="16" stroke-linecap="round"/>
-<path class="road" d="${road}" fill="none" stroke="${c.accent}" stroke-width="2.5"/>
-<circle class="still" r="6.5" fill="${c.accent}" stroke="${c.page}" stroke-width="2.5"><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" path="${road}"/></circle>
-${stops.map((s, i) => {
-    const left = i % 2 === 0;
-    const x = left ? 128 : 24;
-    const w = W - 128 - 32;
-    const y = 20 + i * row;
-    const px = sides[i % 2];
-    const py = pinY(i);
-    return `${card(c, x, y, w, 134)}
-${text(s.role, x + 20, y + 36, 23, c.ink, { font: 'bold' })}${text(s.when, x + w - 18, y + 34, 17, c.soft, { anchor: 'end' })}
-${text(s.where, x + 20, y + 62, 18, c.strong, { font: 'semi' })}
-${wrap(s.about, w - 40, 17).map((l, n) => text(l, x + 20, y + 87 + n * 21, 17, c.soft)).join('')}
-${s.here ? `<circle class="ring still" cx="${px}" cy="${py - 27}" r="17" fill="none" stroke="${c.accent}" stroke-width="2"/>` : ''}
-<path d="M${px} ${py + 4}C${px - 8} ${py - 8} ${px - 21} ${py - 14} ${px - 21} ${py - 28}a21 21 0 0 1 42 0C${px + 21} ${py - 14} ${px + 8} ${py - 8} ${px} ${py + 4}Z" fill="${s.here ? c.strong : c.accent}" stroke="${c.page}" stroke-width="2.5"/><circle cx="${px}" cy="${py - 28}" r="8" fill="${c.page}"/>`;
-  }).join('')}`);
+${boxes.map((s, i) => {
+    const [x, y, w] = s.box;
+    const h = 84 + s.lines.length * 21;
+    const [px, py] = map.stops[i];
+    return `${card(c, x, y, w, h)}
+${text(s.role, x + 16, y + 31, 20, c.ink, { font: 'bold' })}${text(s.when, x + w - 14, y + 30, 15, c.soft, { anchor: 'end' })}
+${text(s.where, x + 16, y + 55, 17, c.strong, { font: 'semi' })}
+${s.lines.map((l, n) => text(l, x + 16, y + 79 + n * 21, 16.5, c.soft)).join('')}
+<circle cx="${x}" cy="${y}" r="13" fill="${s.here ? '#e5484d' : m.route}" stroke="${c.card}" stroke-width="2.5"/>${text(i + 1, x, y + 5.5, 15, '#fff', { font: 'bold', anchor: 'middle' })}
+${s.here ? `<circle class="ring still" cx="${px}" cy="${py}" r="10" fill="${m.route}"/>` : ''}
+<g class="pin" style="animation-delay:${0.3 + i * 0.35}s"><ellipse cx="${px}" cy="${py + 1}" rx="8" ry="3" fill="#041530" fill-opacity=".35"/><path d="M${px} ${py}C${px - 7} ${py - 12} ${px - 19} ${py - 17} ${px - 19} ${py - 31}a19 19 0 0 1 38 0C${px + 19} ${py - 17} ${px + 7} ${py - 12} ${px} ${py}Z" fill="${s.here ? '#e5484d' : m.route}" stroke="#fff" stroke-width="2.5"/><g>${text(i + 1, px, py - 24, 19, '#fff', { font: 'bold', anchor: 'middle' })}</g></g>`;
+  }).join('')}
+<path d="M24 ${H - 28}v8H${(24 + km).toFixed(1)}v-8" fill="none" stroke="${c.ink}" stroke-width="2"/>${text('2 km', 24 + km / 2, H - 28, 14, c.ink, { anchor: 'middle' })}
+<rect x="${W - 234}" y="${H - 30}" width="222" height="20" rx="4" fill="${c.card}" fill-opacity=".85"/>${text('Map data: OpenStreetMap contributors', W - 18, H - 15.5, 12, c.soft, { anchor: 'end' })}`);
 });
