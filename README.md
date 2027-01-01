@@ -1,6 +1,4 @@
-<p align="center">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
-
-<a href="https://aarundn.lovable.app"><img src="./assets/hero.svg" width="100%" alt="Haroun Debchoune, Android software engineer. Kotlin, Jetpack Compose, Multiplatform." /></a>
+<a href="https://aarundn.lovable.app"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" /><img src="./assets/hero-light.svg" width="100%" align="top" alt="بسم الله الرحمن الرحيم. Haroun Debchoune, mobile software engineer. Kotlin, Jetpack Compose and Flutter." /></picture></a>
 
 <p align="center">
   <a href="https://aarundn.lovable.app"><b>Portfolio</b></a> &nbsp;·&nbsp;
@@ -9,50 +7,19 @@
   <a href="https://instagram.com/aarundn"><b>Instagram</b></a>
 </p>
 
-I've been building Android apps since 2022, from new products to modernizing legacy code. At Scander & Co I moved 5 major features off Android-only frameworks (Retrofit to Ktor, Hilt to Koin) to get them ready for multiplatform, and refactored MVVM screens to MVI, which cut ViewModel bloat by 60–70%.
+I'm a mobile software engineer. I've been building apps since 2022, natively with Kotlin and cross-platform with Flutter. At Scander & Co I moved 5 major features off Android-only frameworks (Retrofit to Ktor, Hilt to Koin) to get them ready for multiplatform, and refactored MVVM screens to MVI, which cut ViewModel bloat by 60–70%.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/contributions-dark.svg" />
-  <img src="./assets/contributions-light.svg" width="100%" alt="My weekly GitHub contributions over the last year, drawn as an Android media player" />
-</picture>
+<a href="https://raw.githubusercontent.com/aarundn/aarundn/main/assets/contributions-hover-light.svg"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contributions-dark.svg" /><img src="./assets/contributions-light.svg" width="100%" align="top" alt="My contributions over the last year: first my name in Arabic, then the real commits with streaks" /></picture></a>
 
-## Apps and libraries
+<p align="center"><sub>Open it to hover over each day: <a href="https://raw.githubusercontent.com/aarundn/aarundn/main/assets/contributions-hover-light.svg">light</a> or <a href="https://raw.githubusercontent.com/aarundn/aarundn/main/assets/contributions-hover-dark.svg">dark</a></sub></p>
 
-### [Quran](https://github.com/aarundn/Quran)
-A Quran reader and audio player, and what I'm building now. It draws Mushaf pages in both the Hafs and Warsh readings, plays recitations in the background, and downloads them for offline listening. The recited ayah is highlighted under a liquid glass effect I wrote as an AGSL shader.
+## Projects
 
-`Kotlin` `Jetpack Compose` `Media3` `Room` `Ktor` `Hilt` `AGSL`
-
-### [Personal Finance Tracker](https://github.com/aarundn/PersonalFinanceTracker)
-Budgets, transactions and currency conversion that keep working offline and sync in the background. Five Gradle modules, ports and adapters architecture, and more than 90 unit tests.
-
-`Kotlin` `Jetpack Compose` `MVI` `Room` `WorkManager` `Firestore` `Koin` `Turbine`
-
-### [Chargily SDK](https://github.com/aarundn/chargilysdk1)
-An Android library for taking payments through Chargily, the Algerian payment gateway. Published on JitPack. [![Stars](https://img.shields.io/github/stars/aarundn/chargilysdk1?style=flat&label=stars&color=2468e8)](https://github.com/aarundn/chargilysdk1/stargazers)
-
-`Kotlin` `Retrofit` `JitPack`
-
-<details>
-<summary><b>More projects</b></summary>
-<br />
-
-| Project | What it is | Built with |
-| :-- | :-- | :-- |
-| [Rick and Morty Explorer](https://github.com/aarundn/RickAndMorty) ([demo](https://www.youtube.com/watch?v=16hmuApnk6o)) | Searchable, paged character browser | Compose, Ktor, Hilt, Coil |
-| [Smart Factory](https://github.com/aarundn/SmartFactoryMAS) | Desktop dashboard for a multi-agent scheduling simulator | Compose Multiplatform (desktop), C++ |
-| [abeeda](https://github.com/aarundn/abeeda) | Flutter app with local storage | Dart, Bloc, Hive, go_router |
-| [Take-home test](https://github.com/aarundn/TakeHomeTestJava) | Login, list and detail flow with manual dependency injection | Java, MVVM, Retrofit, Mockito |
-| [E-commerce](https://github.com/aarundn/e-commerce) | Shopping app | Kotlin, XML, Hilt, Firebase |
-
-</details>
+<a href="https://github.com/aarundn/Quran"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/project-quran-dark.svg" /><img src="./assets/project-quran-light.svg" width="100%" align="top" alt="Quran: Mushaf reader and audio player. Kotlin, Compose, Media3, Room, Ktor, Hilt" /></picture></a><a href="https://github.com/aarundn/PersonalFinanceTracker"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/project-finance-dark.svg" /><img src="./assets/project-finance-light.svg" width="100%" align="top" alt="Personal Finance Tracker: offline-first budgets and currency conversion. Kotlin, Compose, MVI, WorkManager, Koin" /></picture></a><a href="https://github.com/aarundn/SmartFactoryMAS"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/project-factory-dark.svg" /><img src="./assets/project-factory-light.svg" width="100%" align="top" alt="Smart Factory: desktop dashboard for a scheduling simulator. Compose Multiplatform, Kotlin, C++" /></picture></a><a href="https://github.com/aarundn/abeeda"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/project-abeeda-dark.svg" /><img src="./assets/project-abeeda-light.svg" width="100%" align="top" alt="Abeeda: notes and quotes from books, videos and articles. Flutter, Dart, Bloc, Hive" /></picture></a><a href="https://github.com/aarundn/RickAndMorty"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/project-rickandmorty-dark.svg" /><img src="./assets/project-rickandmorty-light.svg" width="100%" align="top" alt="Rick and Morty Explorer: searchable character browser. Kotlin, Compose, Ktor, Hilt" /></picture></a><a href="https://github.com/aarundn/chargilysdk1"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/project-chargily-dark.svg" /><img src="./assets/project-chargily-light.svg" width="100%" align="top" alt="Chargily SDK: Android payments library on JitPack. Kotlin, Retrofit" /></picture></a>
 
 ## What I work with
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg" />
-  <img src="./assets/stack-light.svg" width="100%" alt="Interface: Jetpack Compose, Compose Multiplatform, XML, Flutter. State: MVI, MVVM, ViewModel, Coroutines, Flow. Domain: Clean Architecture, SOLID, multi-module, Hilt, Koin. Data: Room, Ktor, Retrofit, Firebase, WorkManager. Quality: JUnit, Turbine, code review, CI/CD, Gradle." />
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg" /><img src="./assets/stack-light.svg" width="100%" align="top" alt="Interface: Jetpack Compose, CMP, XML, Flutter. State: MVI, MVVM, Coroutines, Flow, Bloc. Domain: Clean Architecture, SOLID, Hilt, Koin. Data: Room, Ktor, Retrofit, Firebase. Quality: JUnit, Turbine, CI/CD, code review." /></picture>
 
 ## Experience
 
@@ -65,3 +32,7 @@ An Android library for taking payments through Chargily, the Algerian payment ga
 Master's in Cryptography and Security, University of Batna 2. I speak Arabic, English and some French.
 
 **Building something for mobile?** [Message me on LinkedIn](https://www.linkedin.com/in/haroun-debchoune).
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="./assets/visitors-dark.svg" /><img src="./assets/visitors-light.svg" width="100%" align="top" alt="Number of profile views, drawn on a contribution grid" /></picture>
+
+<p align="right"><img src="https://komarev.com/ghpvc/?username=aarundn&label=Live+count&color=2f74e0&style=flat-square" alt="Live count of profile views" /></p>
